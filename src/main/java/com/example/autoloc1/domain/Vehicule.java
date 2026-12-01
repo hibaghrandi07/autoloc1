@@ -44,20 +44,16 @@ public class Vehicule {
     @JoinColumn(name = "agence_id")
     @JsonIgnoreProperties({"employes", "vehicules"})
     private Agence agence;
-
     @OneToMany(mappedBy = "vehicule")
     @JsonIgnoreProperties({"vehicule"})
     private List<Maintenance> maintenances;
-
     @ManyToMany
     @JoinTable(
             name = "vehicule_equipement",
             joinColumns = @JoinColumn(name = "vehicule_id"),
-            inverseJoinColumns = @JoinColumn(name = "equipement_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "equipement_id"))
     @JsonIgnoreProperties({"vehicules"})
     private List<Equipement> equipements = new ArrayList<>();
-
     @OneToMany(mappedBy = "vehicule")
     @JsonIgnoreProperties({"vehicule", "client"})
     private List<Reservation> reservations;

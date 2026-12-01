@@ -1,6 +1,7 @@
 
 package com.example.autoloc1.controllers;
 
+import com.example.autoloc1.domain.StatutVehicule;
 import com.example.autoloc1.domain.Vehicule;
 import com.example.autoloc1.services.IVehiculeService;
 
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -92,5 +94,51 @@ public class VehiculeController {
                 idVehicule, idEquipement);
 
         return new ResponseEntity<>(vehicule, HttpStatus.OK);
+    }
+
+    // ==============================================
+    // RECHERCHES KEYWORDS SPRING DATA JPA
+    // ==============================================
+
+    // Scénario 1 : Rechercher les véhicules par marque
+    @GetMapping("/rechercher-par-marque/{marque}")
+    public ResponseEntity<List<Vehicule>> rechercherParMarque(
+            @PathVariable("marque") String marque) {
+
+        List<Vehicule> vehicules =
+                vehiculeService.rechercherVehiculesParMarque(marque);
+
+        return new ResponseEntity<>(vehicules, HttpStatus.OK);
+    }
+
+    // Scénario 5 : Rechercher les véhicules dont la marque contient une chaîne saisie
+    @GetMapping("/recherche/marque-contenant/{chaine}")
+    public ResponseEntity<List<Vehicule>> rechercherParMarqueContenant(
+            @PathVariable("chaine") String chaine) {
+        List<Vehicule> vehicules =
+                vehiculeService.rechercherVehiculesParMarqueContenant(chaine);
+        return new ResponseEntity<>(vehicules, HttpStatus.OK);
+    }
+    @GetMapping("/recherche/tarif-superieur/{tarif}")
+    public ResponseEntity<List<Vehicule>> rechercherParTarifSuperieur(
+            @PathVariable("tarif") BigDecimal tarif) {
+        List<Vehicule> vehicules =
+                vehiculeService.rechercherVehiculesParTarifSuperieur(tarif);
+        return new ResponseEntity<>(vehicules, HttpStatus.OK);
+    }
+    @GetMapping("/recherche/marque-disponible/{marque}")
+    public ResponseEntity<List<Vehicule>> rechercherParMarqueEtDisponible(
+            @PathVariable("marque") String marque) {
+        List<Vehicule> vehicules =
+                vehiculeService.rechercherVehiculesParMarqueEtStatut(
+                        marque, StatutVehicule.DISPONIBLE);
+        return new ResponseEntity<>(vehicules, HttpStatus.OK);
+    }
+    @GetMapping("/recherche/disponibles-tri-tarif")
+    public ResponseEntity<List<Vehicule>> rechercherDisponiblesTriesParTarif() {
+
+        List<Vehicule> vehicules =
+                vehiculeService.rechercherVehiculesDisponiblesTriesParTarifAsc();
+        return new ResponseEntity<>(vehicules, HttpStatus.OK);
     }
 }

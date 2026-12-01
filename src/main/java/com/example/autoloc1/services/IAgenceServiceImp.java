@@ -1,3 +1,4 @@
+
 package com.example.autoloc1.services;
 
 import com.example.autoloc1.domain.Agence;
@@ -9,7 +10,10 @@ import com.example.autoloc1.repositories.VehiculeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.scheduling.annotation.Scheduled;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,19 +44,16 @@ public class IAgenceServiceImp implements IAgenceService {
         return agenceRepository.findAll();
     }
 
-    // 4. Consulter une agence par ID
     @Override
     public Agence consulterAgenceById(Long idAgence) {
         return agenceRepository.findById(idAgence).orElse(null);
     }
 
-    // 5. Supprimer une agence
     @Override
     public void supprimerAgenceById(Long idAgence) {
         agenceRepository.deleteById(idAgence);
     }
 
-    // 6. Créer une agence avec deux véhicules
     @Override
     @Transactional
     public Agence ajouterAgenceEtAffecterVehicules(Agence agence) {
@@ -64,24 +65,33 @@ public class IAgenceServiceImp implements IAgenceService {
             );
         }
 
-        // Récupérer les deux véhicules
         List<Vehicule> vehicules =
                 new ArrayList<>(agence.getVehicules());
 
-        // Enregistrer d'abord l'agence
-        agence.setVehicules(null);
+        agence.setVehicules(new ArrayList<>());
 
         Agence nouvelleAgence = agenceRepository.save(agence);
 
-        // Affecter et enregistrer les véhicules
         for (Vehicule vehicule : vehicules) {
-
             vehicule.setAgence(nouvelleAgence);
-
             vehiculeRepository.save(vehicule);
         }
 
-        // Retourner l'agence créée
         return nouvelleAgence;
+    }
+    @Scheduled(fixedDelay = 120000)
+    public void suivreNombreAgences() {
+        List<Agence> agences = agenceRepository.findAll();
+        int nombreTotal = agences.size();
+        // Récupérer la date
+        String dateHeure = LocalDateTime.now().format(
+                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
+        );
+        System.out.println("==================");
+        System.out.println("SUIVI DES AGENCES");
+        System.out.println("===================");
+        System.out.println("Nombre total d'agences : " + nombreTotal);
+        System.out.println("Date et heure : " + dateHeure);
+        System.out.println("==================");
     }
 }
