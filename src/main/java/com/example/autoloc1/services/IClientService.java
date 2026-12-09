@@ -1,12 +1,13 @@
 package com.example.autoloc1.services;
 
-import com.example.autoloc1.domain.Client;
+import com.example.autoloc1.dto.ClientRequestDto;
+import com.example.autoloc1.dto.ClientResponseDto;
 import java.util.List;
 
 public interface IClientService {
-    Client ajouterClient(Client client);
-    Client modifierClient(Client client);
-    List<Client> consulterClients();
-    Client consulterClientById(Long idClient);
+    ClientResponseDto ajouterClient(ClientRequestDto clientDto);
+    ClientResponseDto modifierClient(Long idClient, ClientRequestDto clientDto);
+    List<ClientResponseDto> consulterClients();
+    ClientResponseDto consulterClientById(Long idClient);
     void supprimerClientById(Long idClient);
 }
