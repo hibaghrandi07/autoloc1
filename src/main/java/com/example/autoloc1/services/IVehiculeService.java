@@ -41,6 +41,10 @@ public interface IVehiculeService {
     // Scénario 11 : Rechercher les véhicules d'une marque donnée ET ayant le statut DISPONIBLE
     List<Vehicule> rechercherVehiculesParMarqueEtStatut(String marque, com.example.autoloc1.domain.StatutVehicule statut);
 
-    // Scénario 17 : Afficher les véhicules disponibles classés par tarif croissant
+
     List<Vehicule> rechercherVehiculesDisponiblesTriesParTarifAsc();
+
+    List<Vehicule> getVehiculesByAgence(Long idAgence);
+
+    List<Object[]> countVehiculesByAgence();
 }

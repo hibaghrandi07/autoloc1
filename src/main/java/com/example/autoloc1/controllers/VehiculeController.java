@@ -141,4 +141,23 @@ public class VehiculeController {
                 vehiculeService.rechercherVehiculesDisponiblesTriesParTarifAsc();
         return new ResponseEntity<>(vehicules, HttpStatus.OK);
     }
+
+    // ==============================================
+    // RECHERCHES JPQL (@Query)
+    // ==============================================
+
+    // Exercice 1 JPQL : Afficher les véhicules appartenant à une agence donnée
+    @GetMapping("/jpql/agence/{idAgence}")
+    public ResponseEntity<List<Vehicule>> getVehiculesByAgence(
+            @PathVariable("idAgence") Long idAgence) {
+        List<Vehicule> vehicules = vehiculeService.getVehiculesByAgence(idAgence);
+        return new ResponseEntity<>(vehicules, HttpStatus.OK);
+    }
+
+    // Exercice 3 JPQL : Compter les véhicules de chaque agence
+    @GetMapping("/jpql/count-par-agence")
+    public ResponseEntity<List<Object[]>> countVehiculesByAgence() {
+        List<Object[]> counts = vehiculeService.countVehiculesByAgence();
+        return new ResponseEntity<>(counts, HttpStatus.OK);
+    }
 }

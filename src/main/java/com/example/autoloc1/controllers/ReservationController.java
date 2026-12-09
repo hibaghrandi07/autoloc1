@@ -51,4 +51,18 @@ public class ReservationController {
         reservationService.supprimerReservationById(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+
+    // Exercice 2 JPQL : Afficher les réservations effectuées par un client
+    @GetMapping("/jpql/client/{idClient}")
+    public ResponseEntity<List<Reservation>> getReservationsByClient(@PathVariable("idClient") Long idClient) {
+        List<Reservation> reservations = reservationService.getReservationsByClient(idClient);
+        return new ResponseEntity<>(reservations, HttpStatus.OK);
+    }
+
+    // Exercice 4 JPQL : Compter les réservations effectuées par chaque client
+    @GetMapping("/jpql/count-par-client")
+    public ResponseEntity<List<Object[]>> countReservationsByClient() {
+        List<Object[]> counts = reservationService.countReservationsByClient();
+        return new ResponseEntity<>(counts, HttpStatus.OK);
+    }
 }

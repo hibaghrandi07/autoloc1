@@ -5,10 +5,11 @@ import com.example.autoloc1.domain.Vehicule;
 import com.example.autoloc1.domain.Equipement;
 import com.example.autoloc1.domain.StatutVehicule;
 
+import com.example.autoloc1.exceptions.ResourceNotFoundException;
 import com.example.autoloc1.repositories.VehiculeRepository;
 import com.example.autoloc1.repositories.EquipementRepository;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,17 +21,26 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ArrayList;
 
+@Slf4j
 @Service
 public class IVehiculeServiceImp implements IVehiculeService {
 
-    @Autowired
-    private VehiculeRepository vehiculeRepository;
-
-    @Autowired
-    private EquipementRepository equipementRepository;
-
     private static final DateTimeFormatter FORMAT_DATE =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
+    private static final String SEPARATEUR = "============================";
+    private static final String VEHICULE_INTROUVABLE = "Véhicule introuvable";
+    private static final ZoneId ZONE_TUNIS = ZoneId.of("Africa/Tunis");
+
+    private final VehiculeRepository vehiculeRepository;
+    private final EquipementRepository equipementRepository;
+
+    // Injection par constructeur (au lieu de @Autowired sur les champs)
+    public IVehiculeServiceImp(VehiculeRepository vehiculeRepository,
+                               EquipementRepository equipementRepository) {
+        this.vehiculeRepository = vehiculeRepository;
+        this.equipementRepository = equipementRepository;
+    }
 
     // ==============================================
     // 1. Ajouter un véhicule
@@ -83,12 +93,12 @@ public class IVehiculeServiceImp implements IVehiculeService {
         Vehicule vehicule = vehiculeRepository
                 .findById(idVehicule)
                 .orElseThrow(() ->
-                        new RuntimeException("Véhicule introuvable"));
+                        new ResourceNotFoundException(VEHICULE_INTROUVABLE));
 
         Equipement equipement = equipementRepository
                 .findById(idEquipement)
                 .orElseThrow(() ->
-                        new RuntimeException("Équipement introuvable"));
+                        new ResourceNotFoundException("Équipement introuvable"));
 
         if (vehicule.getEquipements() == null) {
             vehicule.setEquipements(new ArrayList<>());
@@ -117,7 +127,7 @@ public class IVehiculeServiceImp implements IVehiculeService {
         Vehicule vehicule = vehiculeRepository
                 .findById(idVehicule)
                 .orElseThrow(() ->
-                        new RuntimeException("Véhicule introuvable"));
+                        new ResourceNotFoundException(VEHICULE_INTROUVABLE));
 
         if (vehicule.getEquipements() != null) {
             vehicule.getEquipements().removeIf(
@@ -163,10 +173,18 @@ public class IVehiculeServiceImp implements IVehiculeService {
         return vehiculeRepository.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE);
     }
 
-    // ==============================================
-    // 9. QUESTION SCHEDULING 1
-    // Actualisation automatique des véhicules
-    // ==============================================
+    //Afficher les véhicules appartenant à une agence donnée
+    @Override
+    public List<Vehicule> getVehiculesByAgence(Long idAgence) {
+        return vehiculeRepository.getVehiculesByAgence(idAgence);
+    }
+    //Compter les véhicules de chaque agence
+    @Override
+    public List<Object[]> countVehiculesByAgence() {
+        return vehiculeRepository.countVehiculesByAgence();
+    }
+
+
     @Scheduled(initialDelay = 5000, fixedRate = 60000)
     public void actualiserEtatVehicules() {
 
@@ -174,20 +192,15 @@ public class IVehiculeServiceImp implements IVehiculeService {
 
         int nombreTotal = vehicules.size();
 
-        String dateHeure = LocalDateTime.now().format(FORMAT_DATE);
+        String dateHeure = LocalDateTime.now(ZONE_TUNIS).format(FORMAT_DATE);
 
-        System.out.println("============================");
-        System.out.println("    ACTUALISATION DES VEHICULES");
-        System.out.println("============================");
-        System.out.println("Nombre total de véhicules : " + nombreTotal);
-        System.out.println("Date et heure : " + dateHeure);
-        System.out.println("============================");
+        log.info(SEPARATEUR);
+        log.info("    ACTUALISATION DES VEHICULES");
+        log.info(SEPARATEUR);
+        log.info("Nombre total de véhicules : {}", nombreTotal);
+        log.info("Date et heure : {}", dateHeure);
+        log.info(SEPARATEUR);
     }
-
-    // ==============================================
-    // 10. QUESTION SCHEDULING 3
-    // Rapport automatique chaque lundi à 09h00
-    // ==============================================
     @Scheduled(cron = "0 0 9 * * MON", zone = "Africa/Tunis")
     public void genererRapportVehicules() {
 
@@ -195,15 +208,13 @@ public class IVehiculeServiceImp implements IVehiculeService {
 
         int nombreTotal = vehicules.size();
 
-        String dateHeure = LocalDateTime.now(
-                ZoneId.of("Africa/Tunis")
-        ).format(FORMAT_DATE);
+        String dateHeure = LocalDateTime.now(ZONE_TUNIS).format(FORMAT_DATE);
 
-        System.out.println("============================");
-        System.out.println("    RAPPORT HEBDOMADAIRE VEHICULES");
-        System.out.println("============================");
-        System.out.println("Nombre total de véhicules : " + nombreTotal);
-        System.out.println("Date et heure de génération : " + dateHeure);
-        System.out.println("============================");
+        log.info(SEPARATEUR);
+        log.info("    RAPPORT HEBDOMADAIRE VEHICULES");
+        log.info(SEPARATEUR);
+        log.info("Nombre total de véhicules : {}", nombreTotal);
+        log.info("Date et heure de génération : {}", dateHeure);
+        log.info(SEPARATEUR);
     }
 }
